@@ -9,10 +9,17 @@ sys.path.insert(0, str(project_root))
 
 # Import required functions
 from ocr.text_extractor import extract_text
-from ocr.ingredient_detector import detect_ingredient_section
+from ocr.ingredient_detector import (
+    detect_ingredient_section,
+    detect_non_food_product
+)
+from ocr.image_quality import (
+    validate_image_quality,
+    validate_ocr_confidence
+)
 from ocr.image_preprocessing import convert_to_grayscale
 
-# Folder containing all 21 sample labels
+# Folder containing sample labels
 image_folder = project_root / "data" / "sample_labels"
 
 print("ALLER SENSE - OCR TESTING")
@@ -33,6 +40,7 @@ for image_path in sorted(image_folder.glob("*")):
 
     print(f"\nTesting: {image_path.name}")
 
+    # Load image
     image = cv2.imread(str(image_path))
 
     if image is None:
@@ -42,25 +50,65 @@ for image_path in sorted(image_folder.glob("*")):
 
     loaded_images += 1
 
-    # Apply grayscale preprocessing
+    # Convert image to grayscale
     gray_image = convert_to_grayscale(image)
 
-    # Extract text from grayscale image
+    # Extract OCR text
     extracted_text = extract_text(gray_image)
 
+    # Step 1: Check for non-food products
+    if detect_non_food_product(extracted_text):
+        print("IMAGE REJECTED!")
+        print("Non-food cosmetic product detected.")
+        print("Food allergen detection cannot be performed.")
+        ingredient_missing += 1
+        continue
+
+    # Step 2: Check image quality
+    if not validate_image_quality(image):
+        print("IMAGE REJECTED!")
+        print(
+            "We couldn't clearly read the ingredients section."
+        )
+        print(
+            "Please upload a clearer, well-lit image "
+            "of the complete ingredients label."
+        )
+        ingredient_missing += 1
+        continue
+
+    # Step 3: Check OCR confidence
+    if not validate_ocr_confidence(gray_image):
+        print("IMAGE REJECTED!")
+        print(
+            "We couldn't clearly read the ingredients section."
+        )
+        print(
+            "Please upload a clearer, well-lit image "
+            "of the complete ingredients label."
+        )
+        ingredient_missing += 1
+        continue
+
+    # Step 4: Check for ingredient section
     if detect_ingredient_section(extracted_text):
         print("Ingredient section detected!")
         ingredient_found += 1
 
     else:
         print("Ingredient information not found.")
-        print("Please upload an image of the ingredients label.")
+        print(
+            "Please upload a clear image of the back "
+            "of the package showing the complete ingredients list."
+        )
 
         print("\nOCR TEXT FOR INSPECTION:")
         print(extracted_text)
 
         ingredient_missing += 1
 
+
+# Final summary
 print("\n========== FINAL SUMMARY ==========")
 print("Total images:", total_images)
 print("Successfully loaded:", loaded_images)

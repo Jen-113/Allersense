@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 project_folder = Path(__file__).resolve().parent.parent
-
 sys.path.insert(0, str(project_folder))
 
 from ocr.image_preprocessing import (
@@ -15,8 +14,11 @@ from ocr.image_preprocessing import (
     apply_threshold
 )
 
-# Test the two difficult food labels
-image_names = ["label13.jpeg", "label17.jpeg"]
+# Test two difficult food labels
+image_names = ["label02.jpeg", "label13.jpeg", "label17.jpeg"]
+
+# Compare two Tesseract PSM modes
+psm_modes = [6, 11]
 
 for image_name in image_names:
 
@@ -34,7 +36,7 @@ for image_name in image_names:
         print("Error: Image could not be loaded!")
         continue
 
-    # Create different versions of the image
+    # Create different image versions
     gray_image = convert_to_grayscale(image)
     resized_image = resize_image(image)
     denoised_image = remove_noise(image)
@@ -50,13 +52,16 @@ for image_name in image_names:
 
     for name, processed_image in versions.items():
 
-        extracted_text = pytesseract.image_to_string(
-            processed_image,
-            config="--oem 3 --psm 6"
-        )
+        for psm in psm_modes:
 
-        print("\n", name)
-        print("-" * 50)
-        print(extracted_text)
+            extracted_text = pytesseract.image_to_string(
+                processed_image,
+                config=f"--oem 3 --psm {psm}"
+            )
+
+            print("\n" + "-" * 60)
+            print(name, "| PSM MODE:", psm)
+            print("-" * 60)
+            print(extracted_text)
 
 print("\nOCR COMPARISON COMPLETED!")
