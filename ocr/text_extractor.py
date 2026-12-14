@@ -2,10 +2,11 @@
 import pytesseract
 
 
-def extract_text(image):
+def extract_text(image, psm=6):
     """
-    Extract text from a preprocessed food label image
-    using Tesseract OCR.
+    Extract text from a food label image using Tesseract OCR.
+    PSM mode can be selected when needed.
+    Default mode is PSM 6.
     """
 
     if image is None:
@@ -14,7 +15,7 @@ def extract_text(image):
 
     extracted_text = pytesseract.image_to_string(
         image,
-        config="--oem 3 --psm 6"
+        config=f"--oem 3 --psm {psm}"
     )
 
     return extracted_text

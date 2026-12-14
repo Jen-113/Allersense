@@ -14,7 +14,27 @@ from ocr.image_preprocessing import (
     apply_threshold
 )
 
-# Test two difficult food labels
+
+def calculate_confidence(image, psm):
+    data = pytesseract.image_to_data(
+        image,
+        config=f"--oem 3 --psm {psm}",
+        output_type=pytesseract.Output.DICT
+    )
+
+    scores = [
+        float(conf)
+        for conf in data["conf"]
+        if float(conf) >= 0
+    ]
+
+    if not scores:
+        return 0
+
+    return round(sum(scores) / len(scores), 2)
+
+
+# Test difficult food labels
 image_names = ["label02.jpeg", "label13.jpeg", "label17.jpeg"]
 
 # Compare two Tesseract PSM modes
@@ -50,7 +70,7 @@ for image_name in image_names:
         "THRESHOLD IMAGE": threshold_image
     }
 
-    for name, processed_image in versions.items():
+    for version_name, processed_image in versions.items():
 
         for psm in psm_modes:
 
@@ -59,8 +79,14 @@ for image_name in image_names:
                 config=f"--oem 3 --psm {psm}"
             )
 
+            confidence = calculate_confidence(
+                processed_image,
+                psm
+            )
+
             print("\n" + "-" * 60)
-            print(name, "| PSM MODE:", psm)
+            print(version_name, "| PSM MODE:", psm)
+            print("OCR CONFIDENCE:", confidence)
             print("-" * 60)
             print(extracted_text)
 
