@@ -3,52 +3,106 @@ from difflib import SequenceMatcher
 import re
 
 
+
+
 def detect_ingredient_section(extracted_text):
     """
-    Detect an ingredient heading in OCR text.
-    Handles common OCR spelling mistakes and spacing errors.
+    Detect ingredient headings despite OCR errors,
+    split words and damaged headings.
     """
 
     if not extracted_text or not extracted_text.strip():
         return False
 
-    text = extracted_text.lower()
-
-    ingredient_keywords = [
-        "ingredients",
-        "ingredient",
-        "gredients",
-        "ingredlents",
-        "ing redients"
-    ]
-
-    # Check for known ingredient keywords
-    for keyword in ingredient_keywords:
-        if keyword in text:
-            return True
-
-    # Check OCR text line by line
-    lines = text.splitlines()
+    lines = extracted_text.lower().splitlines()
 
     reference_words = ["ingredient", "ingredients"]
 
-    for line in lines:
-        cleaned_line = re.sub(r"[^a-z]", "", line)
+    food_terms = [
+        "water", "milk", "sugar", "salt", "oil",
+        "flour", "starch", "cocoa", "butter",
+        "protein", "wheat", "preservative",
+        "stabilizers", "stabilizer", "emulsifier"
+    ]
 
-        if not cleaned_line:
+    cleaned_lines = [
+        re.sub(r"[^a-z]", "", line)
+        for line in lines
+    ]
+
+    # 1. Detect exact or fuzzy ingredient headings
+    for i, line in enumerate(lines):
+
+        cleaned = cleaned_lines[i]
+
+        if not cleaned:
             continue
 
-        for reference in reference_words:
+        if any(cleaned.startswith(word) for word in reference_words):
+            return True
+
+        for word in reference_words:
+
+            candidate = cleaned[:len(word) + 2]
+
             similarity = SequenceMatcher(
-                None,
-                cleaned_line,
-                reference
+                None, candidate, word
             ).ratio()
 
-            if similarity >= 0.75:
+            if ":" in line and similarity >= 0.60:
                 return True
 
+    # 2. Detect headings split across nearby OCR lines
+    for i in range(len(cleaned_lines)):
+
+        for j in range(i + 1, min(i + 4, len(cleaned_lines))):
+
+            combined = cleaned_lines[i] + cleaned_lines[j]
+
+            for word in reference_words:
+
+                similarity = SequenceMatcher(
+                    None, combined, word
+                ).ratio()
+
+                if similarity >= 0.75:
+                    return True
+
+    # 3. Detect damaged headings followed by ingredient-like text
+    for line in lines:
+
+        if ":" not in line:
+            continue
+
+        heading, content = line.split(":", 1)
+
+        cleaned_heading = re.sub(
+            r"[^a-z]", "", heading
+        )
+
+        cleaned_content = re.sub(
+            r"[^a-z]", " ", content
+        )
+
+        similarity = max(
+            SequenceMatcher(
+                None, cleaned_heading, word
+            ).ratio()
+            for word in reference_words
+        )
+
+        content_words = cleaned_content.split()
+
+        matches = sum(
+            1 for word in food_terms
+            if word in content_words
+        )
+
+        if similarity >= 0.45 and matches >= 2:
+            return True
+
     return False
+
 
 
 def detect_non_food_product(extracted_text):
@@ -94,12 +148,10 @@ def detect_non_food_product(extracted_text):
         "sheet mask"
     ]
 
-    # Check direct product-category keywords
     for keyword in non_food_keywords:
         if keyword in text:
             return True
 
-    # Require at least two cosmetic indicators
     matches = sum(
         1 for keyword in cosmetic_indicators
         if keyword in text
