@@ -1,0 +1,47 @@
+
+ALLERSENSE - COMMON OCR ERROR ANALYSIS
+=======================================
+
+Labels Tested:
+label13, label15, label16, label17
+
+1. INCORRECT CHARACTER RECOGNITION
+- Olt instead of oil
+- MLK instead of milk
+- Distorted ingredient names
+
+2. MISSING CHARACTERS
+- ONFECTonyy instead of confectionery
+- Incomplete ingredient words
+
+3. MERGED WORDS
+- FUDGEICE CREAM
+- Multiple words joined without spaces
+
+4. BROKEN WORDS
+- SCMMED
+- PERSERVE
+- Distorted flavouring text
+
+5. UNWANTED SYMBOLS
+- Random punctuation
+- Special characters
+- Unrecognized symbols
+
+6. INCORRECT NUMBER RECOGNITION
+- Distorted quantities and nutritional values
+
+7. MISSING OR UNREADABLE TEXT
+- Label15 contains almost no meaningful OCR output.
+- Some ingredient text is missing or distorted.
+
+CONCLUSION:
+The common OCR errors include character substitution,
+missing characters, merged words, broken words,
+unwanted symbols, incorrect number recognition,
+and missing text.
+
+Uncertain ingredient names must not be automatically
+corrected or treated as verified ingredients.
+Unclear or incomplete labels must be rejected for
+retake or re-upload.
