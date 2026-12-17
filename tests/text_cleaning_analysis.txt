@@ -1,0 +1,43 @@
+
+ALLERSENSE - TEXT CLEANING ANALYSIS
+===================================
+
+Objective:
+To clean unnecessary spaces and line breaks
+from OCR-extracted text.
+
+Files Created:
+1. ocr/text_cleaner.py
+2. tests/test_text_cleaning.py
+3. tests/test_text_cleaner_cases.py
+
+Labels Tested:
+label13, label15, label16, label17
+
+Cleaning Operations:
+1. Remove leading and trailing spaces.
+2. Remove unnecessary blank lines.
+3. Replace repeated spaces with a single space.
+4. Preserve meaningful line breaks.
+5. Handle empty and None inputs safely.
+
+Test Results:
+- Synthetic test cases: 6/6 passed.
+- Real-label validation: 4/4 processed successfully.
+
+Observations:
+- Formatting improved in synthetic test cases.
+- Real OCR output showed limited improvement.
+- Character recognition errors remained unchanged.
+- Ingredient line breaks were preserved.
+- No missing ingredient text was automatically guessed.
+
+Conclusion:
+The text cleaning function successfully handles
+basic whitespace and blank-line formatting issues.
+
+It does not correct OCR recognition errors or
+guarantee ingredient-list completeness.
+
+The cleaning function will remain a separate
+utility for future OCR pipeline integration.
