@@ -1,0 +1,38 @@
+ALLERSENSE - OCR CHARACTER ERROR ANALYSIS
+
+Objective:
+To identify common character recognition errors in OCR-extracted ingredient text and understand their impact on ingredient detection.
+
+Test Cases:
+
+1. OCR Output: Olt
+   Reference: OIL
+   Error: Incorrect character recognition
+
+2. OCR Output: MLK
+   Reference: MILK
+   Error: Missing character
+
+3. OCR Output: SCMMED
+   Reference: CREAMED
+   Error: Distorted word recognition
+
+4. OCR Output: PERSERVE
+   Reference: PRESERVE
+   Error: Incorrect character recognition
+
+5. OCR Output: ONFECTonyy
+   Reference: CONFECTIONERY
+   Error: Missing and distorted characters
+
+Observations:
+- OCR may replace characters with incorrect ones.
+- Characters may be missing from ingredient names.
+- Some words may become distorted or unreadable.
+- OCR output may differ significantly from the actual ingredient text.
+
+Conclusion:
+Automatically correcting uncertain OCR words may introduce errors or hide important allergens. Therefore, uncertain ingredient names must not be treated as verified. If ingredient text is unclear or incomplete, the system should request a clearer image rather than guess the missing text.
+
+Current Limitation:
+This analysis identifies common OCR errors but does not implement automatic character correction.
