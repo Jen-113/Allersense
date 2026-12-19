@@ -1,0 +1,35 @@
+ALLERSENSE - INGREDIENT BOUNDARY DETECTION ANALYSIS
+
+Objective:
+To identify the beginning and end of an ingredient section while excluding unrelated package information.
+
+Approach:
+- Locate the INGREDIENTS heading.
+- Extract text starting from the heading.
+- Stop extraction when a recognized unrelated section begins.
+- Clean unnecessary whitespace while preserving ingredient text.
+
+Test Cases:
+1. Normal ingredient section.
+2. Ingredient section followed by allergen information.
+3. Ingredient section followed by storage instructions.
+4. Missing ingredient heading.
+5. Marketing text before the ingredient section.
+
+Results:
+All 5 boundary test cases passed.
+
+Observations:
+- Ingredient text was extracted correctly in the tested cases.
+- Nutrition facts, allergen information, and storage instructions were excluded.
+- Missing ingredient headings correctly returned None.
+- Marketing text before the ingredient section was excluded.
+
+Limitations:
+- The current method relies on recognized headings.
+- OCR errors in headings may prevent correct boundary detection.
+- Ingredient lists without clear headings may not be detected.
+- The current implementation has only been tested on sample text, not all real package layouts.
+
+Conclusion:
+The boundary detection function works correctly for the tested cases. Further validation is required before using it as a reliable component of the complete AllerSense OCR pipeline.
