@@ -1,0 +1,37 @@
+ALLERSENSE - INGREDIENT VS MARKETING TEXT ANALYSIS
+Day 21
+
+Objective:
+To separate the actual ingredient list from marketing claims,
+nutrition facts, and other package information.
+
+Test Cases:
+1. Marketing text before ingredients - PASS
+2. Nutrition facts after ingredients - PASS
+3. Marketing claims after ingredients - PASS
+4. Missing ingredient heading - PASS
+5. Storage instructions after ingredients - PASS
+
+Findings:
+- Ingredient extraction begins when a recognized ingredient heading is found.
+- Marketing text before the ingredient section is excluded.
+- Extraction stops when recognized nutrition or other section headings appear.
+- If no ingredient heading is found, the function returns None.
+- The current approach is rule-based and depends on recognizing
+  ingredient headings and stop keywords.
+
+Limitations:
+- Unusual or missing headings may cause extraction failure.
+- OCR errors in headings may affect detection.
+- Real food labels may use different layouts and section names.
+- Passing synthetic test cases does not guarantee accurate extraction
+  from every real-world package.
+
+Conclusion:
+The basic ingredient section extraction logic passed all
+5 synthetic test cases.
+
+AllerSense must not guess missing ingredients or include
+marketing and nutrition text as verified ingredients.
+Unclear or incomplete ingredient labels must be rejected
+and the user asked to upload a clearer image.
