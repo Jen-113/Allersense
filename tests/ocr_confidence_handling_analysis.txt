@@ -1,0 +1,39 @@
+ALLERSENSE - OCR CONFIDENCE HANDLING REVIEW
+Day 23
+
+Objective:
+Review the existing OCR confidence calculation and validation
+to understand how unreliable text is handled.
+
+Existing Implementation:
+- Tesseract image_to_data() provides OCR word confidence scores.
+- Negative confidence values are ignored.
+- The remaining scores are averaged.
+- The final confidence is rounded to 2 decimal places.
+- Images with average OCR confidence below 60 are rejected.
+
+Validation Test:
+Sample: label17.jpeg
+Average OCR confidence: 51.24
+Minimum required confidence: 60
+Result: IMAGE REJECTED
+
+Findings:
+- The existing confidence threshold rejects this sample.
+- Low-confidence images receive a request to upload a clearer
+  and complete ingredients label.
+- Confidence is used as a reliability indicator.
+
+Limitations:
+- Average confidence may hide individual poorly recognized words.
+- High confidence does not guarantee complete ingredient extraction.
+- Confidence is calculated across the entire image, not only
+  the ingredient section.
+- Confidence cannot prove that every ingredient was recognized.
+
+Conclusion:
+The existing OCR confidence handling and label17 validation
+were reviewed successfully.
+
+No changes were made to the main confidence calculation
+or validation functions during this review.
