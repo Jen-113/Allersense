@@ -158,3 +158,39 @@ def detect_non_food_product(extracted_text):
     )
 
     return matches >= 2
+def validate_ingredient_section(extracted_text):
+    """
+    Check whether an ingredient heading has readable text after it.
+
+    This does not guarantee that the complete ingredient list
+    has been captured from the package.
+    """
+
+    if not extracted_text or not extracted_text.strip():
+        return False
+
+    lines = extracted_text.lower().splitlines()
+
+    for line in lines:
+
+        if "ingredient" not in line:
+            continue
+
+        if ":" in line:
+
+            heading, content = line.split(":", 1)
+
+            if "ingredient" in heading and content.strip():
+                return True
+
+        else:
+
+            heading = line.strip()
+
+            if heading in ["ingredient", "ingredients"]:
+                continue
+
+            if heading.startswith("ingredients "):
+                return True
+
+    return False

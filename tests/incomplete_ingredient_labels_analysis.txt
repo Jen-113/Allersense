@@ -1,0 +1,37 @@
+# AllerSense – Day 25
+## Incomplete Ingredient Label Validation
+
+### Objective
+To test whether AllerSense can identify ingredient sections with missing headings, empty content, or potentially incomplete OCR text.
+
+### Test Files
+- tests/test_incomplete_ingredient_labels.py
+- tests/test_ingredient_section_validation.py
+
+### Implementation
+A new function, `validate_ingredient_section()`, was added to `ocr/ingredient_detector.py`.
+
+The function checks whether a recognizable ingredient heading contains readable text after it.
+
+### Test Results
+The validation V2 test suite included 7 cases:
+- Complete ingredient list
+- Cut-off ingredient text
+- Missing ingredient heading
+- Empty ingredient heading
+- Partial OCR ingredient text
+- Empty OCR input
+- Heading and ingredients on separate lines
+
+All 7 test cases passed.
+
+### Conclusion
+The prototype successfully checks for a recognizable ingredient heading with following text and rejects empty input or missing headings.
+
+### Limitation
+The current validator cannot determine whether the ingredient list is truly complete. It accepts cut-off and partial OCR text because readable text follows the heading.
+
+OCR confidence and heading detection alone cannot guarantee ingredient completeness. AllerSense must request a clearer image when the full ingredients section cannot be verified and must never guess or silently omit uncertain ingredients.
+
+### Future Improvement
+Develop a stronger completeness and image-boundary validation process to identify labels that are cut off, obstructed, or only partially captured.
