@@ -1,0 +1,27 @@
+# AllerSense – Day 24
+## Low OCR Confidence Handling
+
+### Objective
+To test whether AllerSense correctly identifies low-confidence OCR results and prevents unreliable ingredient text from being treated as accurate.
+
+### Test Performed
+- Used sample label17.jpeg.
+- Calculated the OCR confidence score.
+- Set the minimum required confidence to 60%.
+- Checked whether the image was accepted or rejected.
+- Verified that a warning message was displayed for low-confidence OCR.
+
+### Test Result
+- OCR Confidence: 51.24%
+- Minimum Required Confidence: 60%
+- Low Confidence Detected: Yes
+- Image Rejected: Yes
+- Warning Message Displayed: Yes
+
+### Conclusion
+The test successfully demonstrated the existing low-confidence validation process. Since the OCR confidence was below the required threshold, the image was rejected and the user was asked to upload a clearer image of the complete ingredients label.
+
+AllerSense must not guess or silently correct uncertain ingredient names.
+
+### Limitation
+OCR confidence is only a reliability indicator. A high confidence score does not guarantee that all ingredients have been extracted correctly or completely. The current confidence calculation is based on the whole image rather than only the ingredients section.
